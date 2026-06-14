@@ -1,3 +1,35 @@
+
+<div align="right">
+  <details>
+    <summary >🌐 Language</summary>
+    <div>
+      <div align="center">
+        <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=en">English</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=zh-CN">简体中文</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=zh-TW">繁體中文</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=ja">日本語</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=ko">한국어</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=hi">हिन्दी</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=th">ไทย</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=fr">Français</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=de">Deutsch</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=es">Español</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=it">Italiano</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=ru">Русский</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=pt">Português</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=nl">Nederlands</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=pl">Polski</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=ar">العربية</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=fa">فارسی</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=tr">Türkçe</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=vi">Tiếng Việt</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=id">Bahasa Indonesia</a>
+        | <a href="https://openaitx.github.io/view.html?user=Nailuu&project=wsl-screenshot-cli&lang=as">অসমীয়া</
+      </div>
+    </div>
+  </details>
+</div>
+
 # wsl-screenshot-cli
 
 [![downloads](https://img.shields.io/github/downloads/Nailuu/wsl-screenshot-cli/total)](https://github.com/Nailuu/wsl-screenshot-cli/releases)
