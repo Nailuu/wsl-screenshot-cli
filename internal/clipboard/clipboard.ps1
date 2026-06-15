@@ -66,23 +66,57 @@ while ($true) {
                 continue
             }
 
-            $img = [System.Windows.Forms.Clipboard]::GetImage()
-            if ($img -eq $null) {
-                [Console]::Out.WriteLine("NONE")
+            # Prefer the clipboard's raw "PNG" format when present. Image editors
+            # like Aseprite, GIMP, and browsers place a PNG stream on the clipboard
+            # that preserves the alpha channel. Clipboard::GetImage() instead reads
+            # the legacy CF_DIB format, which discards alpha and renders transparent
+            # pixels as solid black, so it is only used as a fallback (e.g. for the
+            # Snipping Tool, which sets no PNG format).
+            $bytes = $null
+            if ($dataObj -ne $null -and $dataObj.GetDataPresent("PNG")) {
+                try {
+                    $pngStream = $dataObj.GetData("PNG")
+                    if ($pngStream -ne $null) {
+                        $copy = New-Object System.IO.MemoryStream
+                        try {
+                            $pngStream.Position = 0
+                            $pngStream.CopyTo($copy)
+                            $bytes = $copy.ToArray()
+                        } finally {
+                            $copy.Dispose()
+                            $pngStream.Dispose()
+                        }
+                    }
+                } catch {
+                    $bytes = $null
+                }
+            }
+
+            if ($bytes -ne $null -and $bytes.Length -gt 0) {
+                $b64 = [Convert]::ToBase64String($bytes)
+                [Console]::Out.WriteLine("IMAGE")
+                [Console]::Out.WriteLine($b64)
+                [Console]::Out.WriteLine("END")
                 [Console]::Out.Flush()
             } else {
-                try {
-                    $ms = New-Object System.IO.MemoryStream
-                    $img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-                    $bytes = $ms.ToArray()
-                    $ms.Dispose()
-                    $b64 = [Convert]::ToBase64String($bytes)
-                    [Console]::Out.WriteLine("IMAGE")
-                    [Console]::Out.WriteLine($b64)
-                    [Console]::Out.WriteLine("END")
+                $img = [System.Windows.Forms.Clipboard]::GetImage()
+                if ($img -eq $null) {
+                    [Console]::Out.WriteLine("NONE")
                     [Console]::Out.Flush()
-                } finally {
-                    $img.Dispose()
+                } else {
+                    try {
+                        $ms = New-Object System.IO.MemoryStream
+                        $img.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
+                        $bytes = $ms.ToArray()
+                        $ms.Dispose()
+                        $b64 = [Convert]::ToBase64String($bytes)
+                        [Console]::Out.WriteLine("IMAGE")
+                        [Console]::Out.WriteLine($b64)
+                        [Console]::Out.WriteLine("END")
+                        [Console]::Out.Flush()
+                    } finally {
+                        $img.Dispose()
+                    }
                 }
             }
         } catch {
