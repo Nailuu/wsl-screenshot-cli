@@ -52,6 +52,39 @@ while ($true) {
                     $readTask = [Console]::In.ReadLineAsync()
                     continue
                 }
+
+                # Skip Office object copies (PowerPoint/Word/Visio shapes, pictures,
+                # SmartArt). Office puts a bitmap *rendering* on the clipboard next to
+                # its native object formats, so a shape copy is indistinguishable from
+                # a screenshot by ContainsImage() alone. Enriching it would call
+                # SetDataObject($data, $true) below, which replaces the entire clipboard
+                # and destroys those native formats -- the shapes then paste back into
+                # Office as a single flattened picture that cannot be ungrouped.
+                #
+                # Wildcards because the native names are version-specific, e.g.
+                # "PowerPoint 12.0 Internal Shapes" or "PowerPoint 14.0 Slides Package".
+                $officeFormats = @(
+                    "Art::GVML ClipFormat",   # Office 2007+ drawing objects, all apps
+                    "PowerPoint*",
+                    "Microsoft PowerPoint*",
+                    "Microsoft Word*",
+                    "Microsoft Visio*",
+                    "Visio*",
+                    "Rich Text Format*"       # Word/Outlook rich content
+                )
+                $isOfficeObject = $false
+                foreach ($fmt in $formats) {
+                    foreach ($pattern in $officeFormats) {
+                        if ($fmt -like $pattern) { $isOfficeObject = $true; break }
+                    }
+                    if ($isOfficeObject) { break }
+                }
+                if ($isOfficeObject) {
+                    [Console]::Out.WriteLine("NONE")
+                    [Console]::Out.Flush()
+                    $readTask = [Console]::In.ReadLineAsync()
+                    continue
+                }
             }
 
             # Fingerprint: if clipboard has image + text + file drop, it still
