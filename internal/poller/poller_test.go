@@ -389,3 +389,112 @@ func TestIntegration_SignalCausesCloseAndExit(t *testing.T) {
 		t.Error("Close() was not called on the active client after signal")
 	}
 }
+
+func TestFallbackWSLToWinPath(t *testing.T) {
+	tests := []struct {
+		name    string
+		wslPath string
+		distro  string
+		want    string
+		wantOK  bool
+	}{
+		{
+			name:    "standard_tmp_png",
+			wslPath: "/tmp/.wsl-screenshot-cli/abc123.png",
+			distro:  "Ubuntu-24.04",
+			want:    `\\wsl.localhost\Ubuntu-24.04\tmp\.wsl-screenshot-cli\abc123.png`,
+			wantOK:  true,
+		},
+		{
+			name:    "unclean_path",
+			wslPath: "/tmp//.wsl-screenshot-cli/abc123.png",
+			distro:  "Ubuntu",
+			want:    `\\wsl.localhost\Ubuntu\tmp\.wsl-screenshot-cli\abc123.png`,
+			wantOK:  true,
+		},
+		{
+			name:    "root_path",
+			wslPath: "/",
+			distro:  "Debian",
+			want:    `\\wsl.localhost\Debian`,
+			wantOK:  true,
+		},
+		{
+			name:    "missing_distro",
+			wslPath: "/tmp/.wsl-screenshot-cli/abc123.png",
+			distro:  "",
+			want:    "",
+			wantOK:  false,
+		},
+		{
+			name:    "whitespace_distro",
+			wslPath: "/tmp/.wsl-screenshot-cli/abc123.png",
+			distro:  "   ",
+			want:    "",
+			wantOK:  false,
+		},
+		{
+			name:    "relative_path",
+			wslPath: "shots/abc123.png",
+			distro:  "Ubuntu-24.04",
+			want:    "",
+			wantOK:  false,
+		},
+		{
+			name:    "empty_path",
+			wslPath: "",
+			distro:  "Ubuntu-24.04",
+			want:    "",
+			wantOK:  false,
+		},
+		{
+			name:    "drvfs_mount_skipped",
+			wslPath: "/mnt/c/Users/test/shot.png",
+			distro:  "Ubuntu-24.04",
+			want:    "",
+			wantOK:  false,
+		},
+		{
+			name:    "mnt_root_skipped",
+			wslPath: "/mnt",
+			distro:  "Ubuntu-24.04",
+			want:    "",
+			wantOK:  false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := fallbackWSLToWinPath(tc.wslPath, tc.distro)
+			if ok != tc.wantOK || got != tc.want {
+				t.Errorf("fallbackWSLToWinPath(%q, %q) = (%q, %v), want (%q, %v)",
+					tc.wslPath, tc.distro, got, ok, tc.want, tc.wantOK)
+			}
+		})
+	}
+}
+
+func TestWslToWinPath_FallbackWhenWslpathFails(t *testing.T) {
+	t.Run("uses_fallback_when_distro_set", func(t *testing.T) {
+		t.Setenv("PATH", "")
+		t.Setenv("WSL_DISTRO_NAME", "Ubuntu-24.04")
+
+		got, err := wslToWinPath("/tmp/.wsl-screenshot-cli/shot.png")
+		if err != nil {
+			t.Fatalf("wslToWinPath() unexpected error: %v", err)
+		}
+		want := `\\wsl.localhost\Ubuntu-24.04\tmp\.wsl-screenshot-cli\shot.png`
+		if got != want {
+			t.Errorf("wslToWinPath() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("returns_error_when_distro_missing", func(t *testing.T) {
+		t.Setenv("PATH", "")
+		t.Setenv("WSL_DISTRO_NAME", "")
+
+		if _, err := wslToWinPath("/tmp/.wsl-screenshot-cli/shot.png"); err == nil {
+			t.Fatal("wslToWinPath() expected error when wslpath fails and WSL_DISTRO_NAME is unset")
+		}
+	})
+}

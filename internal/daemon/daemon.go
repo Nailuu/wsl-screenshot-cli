@@ -72,16 +72,21 @@ var newDaemonCmd = func(interval int, outputDir string, verbose bool) (*exec.Cmd
 		return nil, fmt.Errorf("Failed to get executable path: %w", err)
 	}
 
-	outputDir = filepath.Clean(outputDir)
+	absOutputDir, err := filepath.Abs(outputDir)
+	if err != nil {
+		return nil, fmt.Errorf("Failed to resolve output directory: %w", err)
+	}
+
 	args := []string{"start",
 		"--interval", strconv.Itoa(interval),
-		"--output", outputDir,
+		"--output", absOutputDir,
 	}
 	if verbose {
 		args = append(args, "--verbose")
 	}
 
 	cmd := exec.Command(exe, args...) // #nosec G204 -- exe from os.Executable(), args are argv-separated (no shell)
+	cmd.Dir = "/"
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	return cmd, nil
 }
