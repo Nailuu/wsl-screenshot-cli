@@ -72,14 +72,10 @@ var newDaemonCmd = func(interval int, outputDir string, verbose bool) (*exec.Cmd
 		return nil, fmt.Errorf("Failed to get executable path: %w", err)
 	}
 
-	absOutputDir, err := filepath.Abs(outputDir)
-	if err != nil {
-		return nil, fmt.Errorf("Failed to resolve output directory: %w", err)
-	}
-
+	outputDir = filepath.Clean(outputDir)
 	args := []string{"start",
 		"--interval", strconv.Itoa(interval),
-		"--output", absOutputDir,
+		"--output", outputDir,
 	}
 	if verbose {
 		args = append(args, "--verbose")

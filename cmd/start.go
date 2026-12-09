@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 
@@ -39,7 +40,12 @@ var startCmd = &cobra.Command{
 			return fmt.Errorf("Interval must be between 100 and 5000 ms (got %d)", interval)
 		}
 
-		if err := os.MkdirAll(outputDir, 0750); err != nil {
+		absOutputDir, err := filepath.Abs(outputDir)
+		if err != nil {
+			return fmt.Errorf("Failed to resolve output directory: %w", err)
+		}
+
+		if err := os.MkdirAll(absOutputDir, 0750); err != nil {
 			return fmt.Errorf("Output directory is not writable: %w", err)
 		}
 
@@ -52,11 +58,11 @@ var startCmd = &cobra.Command{
 		}
 
 		if daemonize {
-			return daemon.Daemonize(interval, outputDir, verbose)
+			return daemon.Daemonize(interval, absOutputDir, verbose)
 		}
 
-		return daemon.Run(cmd.Context(), interval, outputDir, func(ctx context.Context, logger *log.Logger) error {
-			return poller.Run(ctx, logger, interval, outputDir, func() (poller.Clipboard, error) {
+		return daemon.Run(cmd.Context(), interval, absOutputDir, func(ctx context.Context, logger *log.Logger) error {
+			return poller.Run(ctx, logger, interval, absOutputDir, func() (poller.Clipboard, error) {
 				return clipboard.NewClient(logger, verbose)
 			})
 		})

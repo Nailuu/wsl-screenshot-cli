@@ -114,47 +114,13 @@ func hashBytes(data []byte) string {
 }
 
 // wslToWinPath converts a WSL path to a Windows path using wslpath -w.
-// Falls back to constructing a \\wsl.localhost\<distro>\... UNC path when
-// wslpath fails (e.g. if the process working directory was removed).
 // Declared as a var so tests can override it without needing the wslpath binary.
 var wslToWinPath = func(wslPath string) (string, error) {
 	cmd := exec.Command("wslpath", "-w", wslPath) // #nosec G204 -- wslPath is cleaned by filepath.Join, argv-separated (no shell)
 	cmd.Dir = "/"
 	out, err := cmd.Output()
-	if err == nil {
-		if winPath := strings.TrimSpace(string(out)); winPath != "" {
-			return winPath, nil
-		}
-	}
-
-	if fallback, ok := fallbackWSLToWinPath(wslPath, os.Getenv("WSL_DISTRO_NAME")); ok {
-		return fallback, nil
-	}
-
 	if err != nil {
 		return "", fmt.Errorf("wslpath -w %q: %w", wslPath, err)
 	}
-	return "", fmt.Errorf("wslpath -w %q: empty output", wslPath)
-}
-
-// fallbackWSLToWinPath builds a \\wsl.localhost\<distro>\... UNC path for
-// Linux-native absolute paths when wslpath fails or is unavailable.
-// Returns ("", false) for empty, relative, or DrvFS (/mnt/...) paths, or when
-// distro is empty.
-func fallbackWSLToWinPath(wslPath, distro string) (string, bool) {
-	distro = strings.TrimSpace(distro)
-	if distro == "" || !strings.HasPrefix(wslPath, "/") {
-		return "", false
-	}
-
-	cleaned := filepath.Clean(wslPath)
-	if cleaned == "/mnt" || strings.HasPrefix(cleaned, "/mnt/") {
-		return "", false
-	}
-
-	rel := strings.TrimPrefix(cleaned, "/")
-	if rel == "" {
-		return `\\wsl.localhost\` + distro, true
-	}
-	return `\\wsl.localhost\` + distro + `\` + strings.ReplaceAll(rel, "/", `\`), true
+	return strings.TrimSpace(string(out)), nil
 }

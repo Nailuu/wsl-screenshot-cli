@@ -330,8 +330,8 @@ func TestDaemonize_AlreadyRunning(t *testing.T) {
 	}
 }
 
-func TestNewDaemonCmd_SetsRootDirAndResolvesOutput(t *testing.T) {
-	t.Run("absolute_output_dir", func(t *testing.T) {
+func TestNewDaemonCmd_SetsRootDirAndCleansOutput(t *testing.T) {
+	t.Run("cleans_output_dir_and_pins_root_cwd", func(t *testing.T) {
 		cmd, err := newDaemonCmd(250, "/tmp/.wsl-screenshot-cli/", false)
 		if err != nil {
 			t.Fatalf("newDaemonCmd() error: %v", err)
@@ -346,27 +346,18 @@ func TestNewDaemonCmd_SetsRootDirAndResolvesOutput(t *testing.T) {
 		}
 	})
 
-	t.Run("relative_output_dir_resolved_to_absolute", func(t *testing.T) {
-		cmd, err := newDaemonCmd(500, "./relative-shots", true)
+	t.Run("forwards_verbose_flag", func(t *testing.T) {
+		cmd, err := newDaemonCmd(500, "/tmp/shots//nested/", true)
 		if err != nil {
 			t.Fatalf("newDaemonCmd() error: %v", err)
 		}
 		if cmd.Dir != "/" {
 			t.Errorf("cmd.Dir = %q, want %q", cmd.Dir, "/")
 		}
-		// cmd.Args: [exe, "start", "--interval", "500", "--output", <abs>, "--verbose"]
-		if len(cmd.Args) != 7 {
-			t.Fatalf("len(cmd.Args) = %d, want 7 (%v)", len(cmd.Args), cmd.Args)
-		}
-		outArg := cmd.Args[5]
-		if !filepath.IsAbs(outArg) {
-			t.Errorf("--output arg = %q, want absolute path", outArg)
-		}
-		if filepath.Base(outArg) != "relative-shots" {
-			t.Errorf("--output base = %q, want %q", filepath.Base(outArg), "relative-shots")
-		}
-		if cmd.Args[6] != "--verbose" {
-			t.Errorf("last arg = %q, want %q", cmd.Args[6], "--verbose")
+		wantArgs := []string{"start", "--interval", "500", "--output", "/tmp/shots/nested", "--verbose"}
+		gotArgs := cmd.Args[1:]
+		if strings.Join(gotArgs, " ") != strings.Join(wantArgs, " ") {
+			t.Errorf("cmd.Args[1:] = %v, want %v", gotArgs, wantArgs)
 		}
 	})
 }
