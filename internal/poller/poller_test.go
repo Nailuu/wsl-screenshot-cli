@@ -389,3 +389,44 @@ func TestIntegration_SignalCausesCloseAndExit(t *testing.T) {
 		t.Error("Close() was not called on the active client after signal")
 	}
 }
+
+func TestWslToWinPath(t *testing.T) {
+	t.Run("runs_in_root_dir_and_trims_output", func(t *testing.T) {
+		binDir := t.TempDir()
+		fakeWslpath := filepath.Join(binDir, "wslpath")
+		script := "#!/bin/sh\n" +
+			"if [ \"$(pwd)\" != \"/\" ]; then\n" +
+			"  echo \"expected cwd /, got $(pwd)\" >&2\n" +
+			"  exit 1\n" +
+			"fi\n" +
+			"if [ \"$1\" != \"-w\" ]; then\n" +
+			"  echo \"expected -w flag, got $1\" >&2\n" +
+			"  exit 1\n" +
+			"fi\n" +
+			"printf '  \\\\\\\\wsl$\\\\Ubuntu\\\\tmp\\\\shot.png  \\n'\n"
+		if err := os.WriteFile(fakeWslpath, []byte(script), 0755); err != nil {
+			t.Fatalf("write fake wslpath: %v", err)
+		}
+
+		t.Chdir(t.TempDir())
+		t.Setenv("PATH", binDir+string(os.PathListSeparator)+os.Getenv("PATH"))
+
+		got, err := wslToWinPath("/tmp/shot.png")
+		if err != nil {
+			t.Fatalf("wslToWinPath() unexpected error: %v", err)
+		}
+		want := `\\wsl$\Ubuntu\tmp\shot.png`
+		if got != want {
+			t.Errorf("wslToWinPath() = %q, want %q", got, want)
+		}
+	})
+
+	t.Run("propagates_error_when_wslpath_fails", func(t *testing.T) {
+		t.Setenv("PATH", "")
+		t.Setenv("WSL_DISTRO_NAME", "Ubuntu-24.04")
+
+		if _, err := wslToWinPath("/tmp/.wsl-screenshot-cli/shot.png"); err == nil {
+			t.Fatal("wslToWinPath() expected error when wslpath fails")
+		}
+	})
+}

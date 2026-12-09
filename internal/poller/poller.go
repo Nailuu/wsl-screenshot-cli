@@ -116,7 +116,9 @@ func hashBytes(data []byte) string {
 // wslToWinPath converts a WSL path to a Windows path using wslpath -w.
 // Declared as a var so tests can override it without needing the wslpath binary.
 var wslToWinPath = func(wslPath string) (string, error) {
-	out, err := exec.Command("wslpath", "-w", wslPath).Output() // #nosec G204 -- wslPath is cleaned by filepath.Join, argv-separated (no shell)
+	cmd := exec.Command("wslpath", "-w", wslPath) // #nosec G204 -- wslPath is cleaned by filepath.Join, argv-separated (no shell)
+	cmd.Dir = "/"
+	out, err := cmd.Output()
 	if err != nil {
 		return "", fmt.Errorf("wslpath -w %q: %w", wslPath, err)
 	}

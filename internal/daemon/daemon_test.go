@@ -329,3 +329,35 @@ func TestDaemonize_AlreadyRunning(t *testing.T) {
 		t.Errorf("expected 'already running' message, got: %q", buf.String())
 	}
 }
+
+func TestNewDaemonCmd_SetsRootDirAndCleansOutput(t *testing.T) {
+	t.Run("cleans_output_dir_and_pins_root_cwd", func(t *testing.T) {
+		cmd, err := newDaemonCmd(250, "/tmp/.wsl-screenshot-cli/", false)
+		if err != nil {
+			t.Fatalf("newDaemonCmd() error: %v", err)
+		}
+		if cmd.Dir != "/" {
+			t.Errorf("cmd.Dir = %q, want %q", cmd.Dir, "/")
+		}
+		wantArgs := []string{"start", "--interval", "250", "--output", "/tmp/.wsl-screenshot-cli"}
+		gotArgs := cmd.Args[1:]
+		if strings.Join(gotArgs, " ") != strings.Join(wantArgs, " ") {
+			t.Errorf("cmd.Args[1:] = %v, want %v", gotArgs, wantArgs)
+		}
+	})
+
+	t.Run("forwards_verbose_flag", func(t *testing.T) {
+		cmd, err := newDaemonCmd(500, "/tmp/shots//nested/", true)
+		if err != nil {
+			t.Fatalf("newDaemonCmd() error: %v", err)
+		}
+		if cmd.Dir != "/" {
+			t.Errorf("cmd.Dir = %q, want %q", cmd.Dir, "/")
+		}
+		wantArgs := []string{"start", "--interval", "500", "--output", "/tmp/shots/nested", "--verbose"}
+		gotArgs := cmd.Args[1:]
+		if strings.Join(gotArgs, " ") != strings.Join(wantArgs, " ") {
+			t.Errorf("cmd.Args[1:] = %v, want %v", gotArgs, wantArgs)
+		}
+	})
+}

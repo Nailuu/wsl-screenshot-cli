@@ -82,6 +82,7 @@ var newDaemonCmd = func(interval int, outputDir string, verbose bool) (*exec.Cmd
 	}
 
 	cmd := exec.Command(exe, args...) // #nosec G204 -- exe from os.Executable(), args are argv-separated (no shell)
+	cmd.Dir = "/"
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	return cmd, nil
 }
